@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invio Messaggi LED</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 p-4">
+    <div class="max-w-md mx-auto bg-slate-800 p-6 rounded-xl">
+        <h1 class="text-xl font-bold text-pink-500 mb-4">Casella Postale LED</h1>
+        <div class="mb-4">
+            <label class="block text-sm mb-1">Destinatario</label>
+            <select id="target" class="w-full p-2 bg-slate-900 rounded">
+                <option value="regalo/a/inbox">Board A</option>
+                <option value="regalo/b/inbox">Board B</option>
+            </select>
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm mb-1">Messaggio</label>
+            <input type="text" id="msg" maxlength="120" class="w-full p-2 bg-slate-900 rounded">
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm mb-1">Colore</label>
+            <input type="color" id="color" value="#ff4d6d" class="w-full h-10 p-1 bg-slate-900 rounded">
+        </div>
+        <button onclick="send()" class="w-full bg-pink-600 p-3 rounded font-bold">Invia</button>
+        <p id="status" class="mt-4 text-sm"></p>
+    </div>
+
+    <script>
+        const broker = "i0666994.ala.us-east-1.emqxsl.com";
+        const port = 8084;
+        const client = new Paho.MQTT.Client(broker, port, "web-client-" + parseInt(Math.random()*1000));
+        
+        client.connect({
+            useSSL: true,
+            userName: "postazione-a", // Usa le credenziali che preferisci
+            password: "^7vd^\"6xn=69#GGh",
+            onSuccess: () => document.getElementById("status").innerText = "Connesso"
+        });
+
+        function send() {
+            const msg = {
+                id: Math.floor(Date.now() / 1000).toString(),
+                msg: document.getElementById("msg").value,
+                color: document.getElementById("color").value
+            };
+            const message = new Paho.MQTT.Message(JSON.stringify(msg));
+            message.destinationName = document.getElementById("target").value;
+            message.qos = 1;
+            message.retained = true;
+            client.send(message);
+            document.getElementById("status").innerText = "Inviato!";
+        }
+    </script>
+</body>
+</html>
